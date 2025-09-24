@@ -643,6 +643,99 @@ class TrelloServer {
         }
       }
     );
+
+    // Add comment to card
+    this.server.registerTool(
+      'add_comment_to_card',
+      {
+        title: 'Add Comment to Card',
+        description: 'Add a comment to a specified Trello card',
+        inputSchema: {
+          boardId: z.string().optional().describe('ID of the Trello board (uses default if not provided)'),
+          cardId: z.string().describe('ID of the card to add comment to'),
+          text: z.string().describe('Text content of the comment'),
+        },
+      },
+      async ({ boardId, cardId, text }) => {
+        try {
+          const comment = await this.trelloClient.addCommentToCard(boardId, cardId, text);
+          return {
+            content: [{ type: 'text' as const, text: JSON.stringify(comment, null, 2) }],
+          };
+        } catch (error) {
+          return this.handleError(error);
+        }
+      }
+    );
+
+    // Update comment
+    this.server.registerTool(
+      'update_comment',
+      {
+        title: 'Update Comment',
+        description: 'Update an existing comment on a Trello card',
+        inputSchema: {
+          cardId: z.string().describe('ID of the card containing the comment'),
+          actionId: z.string().describe('ID of the comment action to update'),
+          text: z.string().describe('New text content for the comment'),
+        },
+      },
+      async ({ cardId, actionId, text }) => {
+        try {
+          const comment = await this.trelloClient.updateComment(cardId, actionId, text);
+          return {
+            content: [{ type: 'text' as const, text: JSON.stringify(comment, null, 2) }],
+          };
+        } catch (error) {
+          return this.handleError(error);
+        }
+      }
+    );
+
+    // Delete comment
+    this.server.registerTool(
+      'delete_comment',
+      {
+        title: 'Delete Comment',
+        description: 'Delete a comment from a Trello card',
+        inputSchema: {
+          cardId: z.string().describe('ID of the card containing the comment'),
+          actionId: z.string().describe('ID of the comment action to delete'),
+        },
+      },
+      async ({ cardId, actionId }) => {
+        try {
+          await this.trelloClient.deleteComment(cardId, actionId);
+          return {
+            content: [{ type: 'text' as const, text: 'Comment deleted successfully' }],
+          };
+        } catch (error) {
+          return this.handleError(error);
+        }
+      }
+    );
+
+    // Get card comments
+    this.server.registerTool(
+      'get_card_comments',
+      {
+        title: 'Get Card Comments',
+        description: 'Get all comments for a specific Trello card',
+        inputSchema: {
+          cardId: z.string().describe('ID of the card to get comments from'),
+        },
+      },
+      async ({ cardId }) => {
+        try {
+          const comments = await this.trelloClient.getCardComments(cardId);
+          return {
+            content: [{ type: 'text' as const, text: JSON.stringify(comments, null, 2) }],
+          };
+        } catch (error) {
+          return this.handleError(error);
+        }
+      }
+    );
   }
 
   async run() {

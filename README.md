@@ -111,10 +111,24 @@ A Model Context Protocol (MCP) server that provides tools for interacting with T
 
 - Initial release with basic Trello board management features
 
+### 1.3.0 🆕 Comment Management Update
+
+**🎊 Major Feature Enhancement: Complete Comment Management**
+
+- **4 New Comment Tools** for comprehensive comment management:
+  - `add_comment_to_card` - Add new comments to any Trello card
+  - `update_comment` - Edit existing comments on cards
+  - `delete_comment` - Remove comments from cards
+  - `get_card_comments` - Retrieve all comments for a specific card
+- **Full Comment Integration:** Now supports both description updates AND comment management
+- **Enhanced API Coverage:** Complete parity with Trello's comment functionality
+- **Seamless Team Collaboration:** Enable full discussion workflows within Trello cards
+
 ## Features
 
 - **Full Trello Board Integration**: Interact with cards, lists, and board activities
 - **🆕 Complete Card Data Extraction**: Fetch all card details including checklists, attachments, labels, members, and comments
+- **🆕 Complete Comment Management**: Add, update, delete, and retrieve comments on cards
 - **File Attachments**: Attach any type of file to cards (PDFs, documents, videos, images, etc.) from URLs
 - **Built-in Rate Limiting**: Respects Trello's API limits (300 requests/10s per API key, 100 requests/10s per token)
 - **Type-Safe Implementation**: Written in TypeScript with comprehensive type definitions
@@ -615,6 +629,63 @@ Attach any type of file to a card from a URL or a local file path (e.g., `file:/
     mimeType?: string  // Optional: MIME type (e.g., "application/pdf", "text/plain", "video/mp4")
   }
 }
+
+### add_comment_to_card 🆕
+
+Add a comment to a specified Trello card.
+
+```typescript
+{
+  name: 'add_comment_to_card',
+  arguments: {
+    boardId?: string, // Optional: ID of the board (uses default if not provided)
+    cardId: string,   // ID of the card to add comment to
+    text: string      // Text content of the comment
+  }
+}
+```
+
+### update_comment 🆕
+
+Update an existing comment on a Trello card.
+
+```typescript
+{
+  name: 'update_comment',
+  arguments: {
+    cardId: string,   // ID of the card containing the comment
+    actionId: string, // ID of the comment action to update
+    text: string      // New text content for the comment
+  }
+}
+```
+
+### delete_comment 🆕
+
+Delete a comment from a Trello card.
+
+```typescript
+{
+  name: 'delete_comment',
+  arguments: {
+    cardId: string,   // ID of the card containing the comment
+    actionId: string  // ID of the comment action to delete
+  }
+}
+```
+
+### get_card_comments 🆕
+
+Get all comments for a specific Trello card.
+
+```typescript
+{
+  name: 'get_card_comments',
+  arguments: {
+    cardId: string  // ID of the card to get comments from
+  }
+}
+```
 
 ### list_boards
 

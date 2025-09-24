@@ -411,7 +411,7 @@ export class TrelloClient {
             }
           }
         );
-        
+
         return response.data;
       } else {
         // Handle URL attachment
@@ -463,6 +463,54 @@ export class TrelloClient {
       }
 
       return cardData;
+    });
+  }
+
+  // Comment methods
+  async addCommentToCard(
+    boardId: string | undefined,
+    cardId: string,
+    text: string
+  ): Promise<TrelloAction> {
+    return this.handleRequest(async () => {
+      const response = await this.axiosInstance.post(`/cards/${cardId}/actions/comments`, {
+        text,
+      });
+      return response.data;
+    });
+  }
+
+  async updateComment(
+    cardId: string,
+    actionId: string,
+    text: string
+  ): Promise<TrelloAction> {
+    return this.handleRequest(async () => {
+      const response = await this.axiosInstance.put(
+        `/cards/${cardId}/actions/${actionId}/comments`,
+        {
+          text,
+        }
+      );
+      return response.data;
+    });
+  }
+
+  async deleteComment(cardId: string, actionId: string): Promise<void> {
+    return this.handleRequest(async () => {
+      await this.axiosInstance.delete(`/cards/${cardId}/actions/${actionId}/comments`);
+    });
+  }
+
+  async getCardComments(cardId: string): Promise<TrelloAction[]> {
+    return this.handleRequest(async () => {
+      const response = await this.axiosInstance.get(`/cards/${cardId}/actions`, {
+        params: {
+          filter: 'commentCard',
+          limit: 1000,
+        },
+      });
+      return response.data;
     });
   }
 
@@ -536,7 +584,7 @@ export class TrelloClient {
 
     const matchingItems: CheckListItem[] = [];
     const searchTerm = description.toLowerCase();
-    
+
     for (const checklist of response.data) {
       for (const checkItem of checklist.checkItems) {
         if (checkItem.name.toLowerCase().includes(searchTerm)) {
